@@ -1,5 +1,5 @@
 <template>
-  <header>
+  <header v-if="$route.name !== 'match-girl'">
     <nav aria-label="主导航">
       <RouterLink to="/">
         <svg viewBox="0 0 24 24" aria-hidden="true">
