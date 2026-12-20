@@ -36,6 +36,10 @@ defineProps<{ name: string }>()
     <path v-else-if="name === 'feast'" d="M2 18h20M4 16a8 8 0 0 1 16 0M5 21h14M12 8V5m-1.2-.5a1.2 1.2 0 1 1 2.4 0 1.2 1.2 0 1 1-2.4 0"/>
     <path v-else-if="name === 'tree'" d="m12 2-6 8h3l-5 5h3l-4 4h18l-4-4h3l-5-5h3zM12 19v3"/>
     <path v-else-if="name === 'stars'" d="M10 4c1 7 2 8 8 9-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-9Zm9-3v6m-3-3h6m-2 13v4m-2-2h4"/>
-    <path v-else-if="name === 'sunrise'" d="M2 17h20M5 21h14M6 17a6 6 0 1 1 12 0M12 3v4M4 6l2.5 3M20 6l-2.5 3M2 12l1.5.5m17 0L22 12"/>
+    <path v-else-if="name === 'sunrise' || name === 'sunset'" d="M2 17h20M5 21h14M6 17a6 6 0 1 1 12 0M12 3v4M4 6l2.5 3M20 6l-2.5 3M2 12l1.5.5m17 0L22 12"/>
+    <path v-else-if="name === 'meadow'" d="M2 19c5-6 11-9 20-6M2 22c6-5 13-7 20-6M14 7a3 3 0 1 1 6 0 3 3 0 1 1-6 0Z"/>
+    <path v-else-if="name === 'call'" d="m3 10 4-1 9-5v15l-9-5H3zM7 14l1 6h3l-2-5M19 8q4 3 0 7"/>
+    <path v-else-if="name === 'wolf'" d="m3 4 7 5h4l7-5-1 11-8 7-8-7zM7 12l3 2m7-2-3 2m-4 3h4l-2 2z"/>
+    <path v-else-if="name === 'sheep'" d="M6 15a4 4 0 0 1-2-7 4 4 0 0 1 6-3 4 4 0 0 1 6 2 4 4 0 0 1 3 1l3 1-1 5-4 1-2-4m-1 5H7m0 0v4m7-4v4"/>
   </svg>
 </template>

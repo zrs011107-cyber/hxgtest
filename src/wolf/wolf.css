@@ -1,0 +1,42 @@
+.cinema.wolf-story {
+  --gold: #ffe7ad;
+  --ivory: #fff7df;
+  background: #405b40;
+}
+.wolf-story.cover .shading {
+  background:
+    linear-gradient(90deg, #102e23cf 0%, #17352a99 25%, #17332618 53%, transparent 66%),
+    linear-gradient(0deg, #172d1f50, transparent 34%, transparent 80%, #15291e45);
+}
+.wolf-story .poster { left: 7%; width: 38%; }
+.wolf-story h1, .wolf-story .finale h2 {
+  font-family: 'STKaiti', 'KaiTi', 'FangSong', serif;
+  font-weight: 800;
+  font-size: min(8.7vw, 15.2vh);
+  letter-spacing: .08em;
+  transform: rotate(-3deg);
+  margin: .19em 0 .18em;
+}
+.wolf-story h1 > span { color: #fff6d7; background: none; }
+.wolf-story .en { font-size: clamp(10px, .96vw, 18px); letter-spacing: .23em; color: #fff0bf; }
+.wolf-story .primary { color: #26372a; background: linear-gradient(125deg,#fff0c2,#f6d185); }
+.wolf-story .secondary, .wolf-story .round { background-color: #183a2d86; }
+.wolf-story .secondary:hover, .wolf-story .round:hover { background-color: #18422de3; }
+.wolf-story .narration.active { background-color: #143629b5; }
+.wolf-story dialog { background: linear-gradient(135deg, #274d3d, #152f27); }
+.wolf-story .finale { background: #173728cc; max-width: 550px; padding: clamp(22px,4vw,53px); border-radius: 20px; }
+.wolf-story .finale .actions { margin-top: 12px; }
+.wolf-story .finale h2 { font-size: clamp(38px,7vw,78px); }
+.wolf-story .captions span {
+  padding: .19em .72em .23em;
+  background: #10291fc7;
+  border-radius: .34em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+@media (max-aspect-ratio: 88/100) {
+  .wolf-story.cover .shading { background: linear-gradient(#153b36ac, #18392d79 30%, transparent 46%, transparent 74%, #143322b5); }
+  .wolf-story .poster { left: 0; width: auto; top: 13%; }
+  .wolf-story h1 { font-size: min(16vw, 10vh); }
+  .wolf-story .en { font-size: clamp(10px, 2.6vw, 16px); }
+}

@@ -6,5 +6,6 @@ export default createRouter({
   routes: [
     { path: '/', component: HomeView },
     { path: '/new-page', name: 'match-girl', component: () => import('@/views/NewPageView.vue') },
+    { path: '/wolf', name: 'wolf-story', component: () => import('@/views/WolfView.vue') },
   ],
 })

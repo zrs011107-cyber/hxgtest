@@ -257,7 +257,7 @@ export function createSheep(variant: number) {
   }
   oval(head, shade(coat, 0x372327), 0, -0.012, 0.044, 0.205, 0.218, 0.188, 22)
   oval(head, shade(0x98685c, 0x69443c), 0, -0.108, 0.194, 0.116, 0.085, 0.079, 18)
-  const ears = [], eyes = []
+  const ears: T.Group[] = [], eyes: ReturnType<typeof makeEye>[] = []
   for (const s of [-1, 1]) {
     const ear = joint(head, s * 0.155, 0.064, 0.022)
     oval(ear, coat, s * 0.1, 0, 0, 0.13, 0.063, 0.044, 14)
@@ -307,6 +307,136 @@ export function createSheep(variant: number) {
         s * (-0.37 + alarm * 0.68 + 0.047 * live * sin(time * 7 + s) + bob * 3.2 - fall * 0.48))
       eyes[i]!(blink, alarm)
     }
+  }
+  pose(0, {})
+  return { root, pose }
+}
+
+export function createWolf() {
+  const root = new T.Group()
+  const body = joint(root)
+  const tail = joint(body, 0, 0.045, -0.434)
+  const neck = joint(body, 0, 0.046, 0.294)
+  const head = joint(neck, 0, 0.196, 0.286)
+  const jaw = joint(head, 0, -0.111, 0.144)
+  const gray = 0x697689, dark = 0x3e495f, light = 0xdedbd2
+  const legs = makeLegs(body, true, gray)
+  const fur = new T.Color(0x9da6b3), mantle = new T.Color(dark)
+  const back: Pigment = (c, x, y) => c.setHex(gray).lerp(fur, smoothstep(-y, 0.02, 0.24))
+    .lerp(mantle, smoothstep(y - abs(x) * 0.18, 0.075, 0.217))
+
+  profile(body, back, 'z', [
+    [0, 0.004, -0.55, 0, 0], [0, -0.004, -0.497, 0.137, 0.145],
+    [0, -0.006, -0.384, 0.206, 0.203], [0, 0.02, -0.212, 0.197, 0.19],
+    [0, 0.027, -0.095, 0.17, 0.173], [0, 0.004, 0.11, 0.211, 0.229],
+    [0, 0, 0.274, 0.24, 0.259], [0, 0.006, 0.406, 0.217, 0.231],
+    [0, 0.027, 0.526, 0.11, 0.154], [0, 0.066, 0.568, 0, 0],
+  ], 22)
+  // A tapered brush with a dark tip and a silver underside.
+  profile(tail, (c, _, y, z) => c.setHex(gray).lerp(fur, smoothstep(-y, 0.13, 0.31))
+    .lerp(mantle, smoothstep(-z, 0.475, 0.57)), 'z', [
+    [0, -0.184, -0.829, 0, 0], [0, -0.194, -0.764, 0.045, 0.046],
+    [0, -0.204, -0.66, 0.091, 0.096], [0, -0.193, -0.535, 0.131, 0.133],
+    [0, -0.158, -0.425, 0.149, 0.152], [0, -0.104, -0.296, 0.13, 0.146],
+    [0, -0.032, -0.124, 0.099, 0.104], [0, 0, 0, 0.071, 0.081], [0, 0, 0.071, 0, 0],
+  ], 18)
+  oval(neck, shade(dark, gray), 0, 0.082, 0.087, 0.256, 0.267, 0.343, 20).rotation.x = -0.56
+  profile(neck, shade(light, 0xb7bec5), 'y', [
+    [0, -0.282, 0.156, 0, 0], [0, -0.191, 0.167, 0.1, 0.071],
+    [0, -0.092, 0.194, 0.163, 0.102], [0, 0.017, 0.241, 0.179, 0.114],
+    [0, 0.148, 0.251, 0.183, 0.154], [0, 0.236, 0.28, 0, 0],
+  ])
+  // Sweep alternating tufts out from the ruff and the sides of the face.
+  const eyes: ReturnType<typeof makeEye>[] = []
+  const ears: T.Group[] = []
+  oval(head, shade(gray, 0x8591a2), 0, 0.006, 0, 0.239, 0.222, 0.21, 26)
+  oval(head, light, 0, -0.083, 0.058, 0.233, 0.136, 0.166, 20)
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const y = 0.077 + i * 0.064
+      profile(neck, i === 2 ? dark : gray, 'z', [
+        [s * (0.213 - i * 0.017), y - 0.095, -0.275, 0, 0],
+        [s * 0.183, y - 0.015, -0.106, 0.076, 0.081],
+        [s * 0.164, y + 0.003, 0.021, 0.082, 0.085],
+        [s * 0.14, y, 0.161, 0, 0],
+      ], 10)
+      const a = 0.021 - 0.079 * i
+      profile(head, i === 0 ? gray : light, 'z', [
+        [s * (0.336 - i * 0.016), a - 0.06, -0.104, 0, 0],
+        [s * 0.238, a, -0.046, 0.052, 0.059],
+        [s * 0.181, a + 0.023, 0.036, 0.073, 0.07],
+        [s * 0.14, a + 0.029, 0.124, 0.046, 0.054],
+        [s * 0.131, a + 0.012, 0.174, 0, 0],
+      ], 12)
+    }
+    const ear = joint(head, s * 0.148, 0.142, -0.025)
+    ears.push(ear)
+    profile(ear, dark, 'y', [
+      [0, -0.06, 0, 0, 0], [0, -0.021, 0, 0.097, 0.069],
+      [0, 0.043, 0, 0.094, 0.064], [s * 0.013, 0.108, -0.004, 0.069, 0.051],
+      [s * 0.038, 0.208, -0.017, 0.026, 0.025], [s * 0.047, 0.241, -0.02, 0, 0],
+    ])
+    profile(ear, shade(0xdba896, 0x99645f), 'y', [
+      [0, 0.007, 0.052, 0, 0], [0, 0.039, 0.052, 0.064, 0.022],
+      [s * 0.014, 0.103, 0.039, 0.043, 0.023], [s * 0.039, 0.189, 0.005, 0, 0],
+    ])
+    const patch = oval(head, dark, s * 0.122, 0.036, 0.153, 0.088, 0.071, 0.038, 18)
+    patch.rotation.y = s * 0.53
+    eyes.push(makeEye(head, s, true))
+    const brow = oval(head, 0x2c3346, s * 0.111, 0.076, 0.183, 0.089, 0.021, 0.025, 16)
+    brow.rotation.set(0, s * 0.57, s * 0.36)
+    oval(head, 0xacb4c0, s * 0.139, 0.11, 0.131, 0.058, 0.019, 0.033).rotation.z = s * 0.39
+  }
+  profile(head, (c, _, y) => c.setHex(light).lerp(fur, smoothstep(y, -0.07, -0.015)), 'z', [
+    [0, -0.05, 0.052, 0.17, 0.122], [0, -0.042, 0.147, 0.158, 0.114],
+    [0, -0.049, 0.209, 0.131, 0.079], [0, -0.064, 0.287, 0.104, 0.07],
+    [0, -0.062, 0.351, 0.095, 0.069], [0, -0.055, 0.403, 0.072, 0.051],
+    [0, -0.047, 0.427, 0, 0],
+  ], 22)
+  oval(head, 0x211f2b, 0, -0.018, 0.398, 0.081, 0.059, 0.054, 18)
+  oval(head, 0x626277, -0.015, 0.012, 0.44, 0.023, 0.008, 0.005)
+  oval(head, ink, 0, -0.118, 0.283, 0.099, 0.019, 0.112, 16)
+  oval(jaw, light, 0, -0.052, 0.108, 0.101, 0.054, 0.154, 18)
+  oval(jaw, 0x4d2733, 0, -0.014, 0.113, 0.096, 0.023, 0.144, 16)
+  oval(jaw, 0xc67a79, 0, 0.002, 0.163, 0.067, 0.015, 0.082, 14)
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const fang = new T.ConeGeometry(i === 2 ? 0.019 : 0.014, i === 2 ? 0.058 : 0.033, 8)
+      fang.rotateX(PI).translate(s * (0.093 - 0.009 * i), -0.131, 0.215 + 0.055 * i)
+      part(head, fang, 0xfff6dc)
+    }
+    for (const [z, y] of [[0.291, -0.063], [0.312, -0.084], [0.333, -0.065]] as const)
+      oval(head, 0x685958, s * (0.1 - (z - 0.291) * 0.14), y, z, 0.006, 0.006, 0.006, 7)
+  }
+  pack(root)
+
+  function pose(t: number, state: Action) {
+    const jump = state.leap ?? 0
+    const run = state.run ?? 0
+    const walk = (state.walk ?? 0) * (1 - run)
+    const tense = state.alarm ?? 0
+    const crouch = state.graze ?? 0
+    const stride = t * 14.1
+    const h = 0.653 - 0.066 * tense - 0.085 * crouch + walk * 0.016 * sin(14.2 * t)
+      + run * (0.065 * sin(stride) - 0.012) * (1 - jump) + 0.005 * sin(3.7 * t)
+    const pitch = 0.045 * tense + 0.126 * sin(stride + 1.1) * run * (1 - jump)
+      + 0.021 * walk * sin(t * 7.1) - 0.09 * jump
+    body.position.y = h
+    body.rotation.set(pitch, 0.032 * walk * cos(7.1 * t), 0.022 * run * cos(stride))
+    for (const step of legs) step(t, h, pitch, walk, run, jump, 0)
+    neck.rotation.x = 0.24 * tense + 0.33 * run + 0.49 * crouch - 0.23 * jump - 0.42 * pitch
+    head.rotation.set(0.066 - 0.81 * neck.rotation.x - 0.45 * pitch + 0.024 * cos(t * 3.9),
+      (state.look ?? 0) * 0.62 + 0.03 * sin(t * 2.2), 0.028 * sin(t * 3.4))
+    const blink = 1 - smoothstep(abs(t % 4.7 - 2.03), 0.01, 0.099)
+    for (let i = 0; i < 2; i++) {
+      ears[i]!.rotation.set(-0.12 - run * 0.48 - 0.4 * jump, (i ? 1 : -1) * 0.21,
+        (i ? -1 : 1) * (0.08 + 0.04 * sin(t * 4.3 + i) + 0.19 * tense))
+      eyes[i]!(blink, tense * 0.55)
+    }
+    jaw.rotation.x = 0.04 + 0.055 * tense + 0.123 * run + jump * 0.29
+      + (0.02 + run * 0.055) * sin(5.4 * t)
+    tail.rotation.set(-0.16 + 0.33 * run + 0.2 * jump - 0.16 * cos(t * 4) + 0.08 * sin(stride) * run,
+      0.22 * sin(4.6 * t) + 0.18 * walk * sin(7.1 * t), 0)
   }
   pose(0, {})
   return { root, pose }
