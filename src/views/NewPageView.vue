@@ -1,17 +1,23 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { createFilm } from '@/story/film'
 import { createScore } from '@/story/score'
 import { captions, chapters, clock, duration } from '@/story/story'
+import narrationUrl from '@/story/narration.zh-CN.mp3'
 import Icon from '@/story/StoryIcon.vue'
 import '@/story/cinema.css'
 
 const stage = ref<HTMLElement>()
 const screen = ref<HTMLCanvasElement>()
 const panel = ref<HTMLDialogElement>()
+const voice = ref<HTMLAudioElement>()
+const narration = ref(true)
+const voiceError = ref(false)
 const isCover = ref(true)
 const running = ref(false)
 const sound = ref(true)
+const voiceOn = computed(() => sound.value && narration.value && !voiceError.value)
+const voiceLabel = computed(() => voiceError.value ? '重新加载旁白' : voiceOn.value ? '关闭旁白' : '打开旁白')
 const subtitles = ref(true)
 const expanded = ref(false)
 const ready = ref(false)
@@ -38,7 +44,41 @@ function wake() {
 function audio() {
   const on = sound.value && (running.value || isCover.value) && !panel.value?.open
   if (!score && on && window.AudioContext) score = createScore()
-  score?.play(on)
+  const reading = running.value && voiceOn.value
+  score?.play(on, reading)
+  const track = voice.value
+  if (!track) return
+  if (!reading) {
+    if (!track.paused) {
+      track.pause()
+      if (!ended.value) playhead.value = track.currentTime
+    }
+    return
+  }
+  if (Math.abs(track.currentTime - playhead.value) > 0.005) track.currentTime = playhead.value
+  void track.play().catch(error => {
+    // A quick pause or chapter change can cancel an outstanding play request.
+    if (error.name !== 'AbortError' && running.value && voiceOn.value) voiceFailed()
+  })
+}
+function voiceFailed() {
+  voiceError.value = true
+  voice.value?.pause()
+  score?.play(sound.value && running.value)
+}
+function toggleNarration() {
+  narration.value = !voiceOn.value
+  if (narration.value) sound.value = true
+  if (voiceError.value) {
+    voiceError.value = false
+    voice.value?.load()
+  }
+  if (running.value) audio()
+  wake()
+}
+function finish() {
+  playhead.value = duration
+  setRunning(false)
 }
 function toggleSound() {
   sound.value = !sound.value
@@ -64,6 +104,7 @@ function togglePlay() {
 }
 function seek(t: number) {
   playhead.value = Math.max(0, Math.min(duration, t))
+  if (voice.value && voiceOn.value) voice.value.currentTime = playhead.value
   if (ended.value) setRunning(false)
   last = performance.now()
   dirty = true
@@ -110,6 +151,7 @@ function key(e: KeyboardEvent) {
     case 'ArrowLeft': if (!isCover.value) seek(playhead.value - 5); break
     case 'KeyF': void fullscreen(); break
     case 'KeyM': toggleSound(); break
+    case 'KeyN': toggleNarration(); break
     case 'KeyC': subtitles.value = !subtitles.value; break
     case 'Escape': if (!isCover.value && !expanded.value) back(); break
     default: return
@@ -126,7 +168,10 @@ function frame(now: number) {
     else slowFrames = Math.max(0, slowFrames - 1)
     if (slowFrames === 18) film?.setResolution(1000000)
     if (slowFrames === 46) film?.setResolution(580000)
-    playhead.value = Math.min(duration, playhead.value + dt)
+    // Follow the recording through buffering and slow renders without losing a syllable.
+    playhead.value = voiceOn.value && voice.value
+      ? Math.min(duration, voice.value.currentTime)
+      : Math.min(duration, playhead.value + dt)
     if (ended.value) setRunning(false)
   }
   if (isCover.value && !panel.value?.open) {
@@ -170,7 +215,7 @@ onMounted(() => {
     }
   })
 })
-onUnmounted(() => {
+onBeforeUnmount(() => {
   document.title = oldTitle
   clearTimeout(hideTimer)
   cancelAnimationFrame(raf)
@@ -178,6 +223,7 @@ onUnmounted(() => {
   window.removeEventListener('keydown', key)
   document.removeEventListener('fullscreenchange', syncFullscreen)
   document.removeEventListener('visibilitychange', visibility)
+  voice.value?.pause()
   score?.dispose()
   film?.dispose()
 })
@@ -186,6 +232,7 @@ onUnmounted(() => {
 <template>
   <section ref="stage" class="cinema" :class="{ cover: isCover, idle: !controls && running }"
     aria-label="卖火柴的小女孩，三维动画" @pointermove="move" @focusin="wake">
+    <audio ref="voice" :src="narrationUrl" preload="auto" @ended="finish" @error="voiceFailed"></audio>
     <canvas ref="screen" aria-label="雪夜街灯下的卖火柴小女孩"
       @click="!isCover && !ended && togglePlay()"></canvas>
     <div class="shading"></div>
@@ -198,6 +245,10 @@ onUnmounted(() => {
         <span>第{{ '一二三四五六'[chapter] }}章</span>{{ current.name }}
       </button>
       <div class="tools">
+        <button class="round narration" :class="{ active: voiceOn }" :aria-pressed="voiceOn"
+          :aria-label="voiceLabel" :title="voiceLabel + ' (N)'" @click="toggleNarration">
+          <Icon :name="voiceOn ? 'reading' : 'book'"/><span>{{ voiceError ? '重试旁白' : '旁白' }}</span>
+        </button>
         <button v-if="!isCover" class="round cc" :class="{ off: !subtitles }" :aria-pressed="subtitles"
           :aria-label="subtitles ? '关闭字幕' : '打开字幕'" title="字幕 (C)" @click="subtitles = !subtitles"><Icon name="caption"/></button>
         <button class="round" :aria-label="sound ? '静音' : '打开声音'" :title="sound ? '静音 (M)' : '打开声音 (M)'"

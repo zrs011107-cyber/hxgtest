@@ -71,9 +71,10 @@ export function createScore() {
   let beat = -1
   let last = -1
   return {
-    play(on: boolean) {
+    play(on: boolean, narrating = false) {
       if (on) void ctx.resume()
-      master.gain.setTargetAtTime(on ? 0.63 : 0, ctx.currentTime, 0.04)
+      const level = narrating ? 0.22 : 0.63
+      master.gain.setTargetAtTime(on ? level : 0, ctx.currentTime, 0.04)
     },
     update(t: number, cover: boolean) {
       const step = Math.floor(t / 0.41)

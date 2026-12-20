@@ -24,6 +24,9 @@ defineProps<{ name: string }>()
       <rect x="2" y="4.5" width="20" height="15" rx="2.6"/>
       <path d="M6 11h4m3 0h5M6 15h7m3 0h2"/>
     </g>
+    <g v-else-if="name === 'reading'">
+      <path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 10v4" stroke-width="2"/>
+    </g>
     <g v-else-if="name === 'book'">
       <path d="M12 7Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 2v13"/>
       <path d="m6 9 2 .5M16 9.5l2-.5"/>

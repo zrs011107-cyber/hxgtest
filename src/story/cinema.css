@@ -85,6 +85,17 @@ body:has(.cinema) #__vue-devtools-container__ { display: none; }
   transition: opacity .36s;
 }
 .cinema .tools { display: flex; gap: 14px; margin-left: auto; }
+.cinema .tools .narration {
+  width: auto;
+  padding-inline: 1.1em;
+  border-radius: 2em;
+  gap: .54em;
+  font-size: 14px;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+.cinema .narration.active { color: #ffe2a4; border-color: #ffdc946b; background: #1a1b2c9e; }
+.cinema .narration:not(.active) { color: #dedee8; }
 .cinema .now { margin-left: 21px; gap: 14px; font: bold 18px var(--song); letter-spacing: .08em; text-shadow: 0 1px 6px #090f22; }
 .cinema .now span { color: var(--gold); font: 14px sans-serif; letter-spacing: .12em; }
 .cinema .off svg { opacity: .47; }
@@ -301,7 +312,8 @@ body:has(.cinema) #__vue-devtools-container__ { display: none; }
 @media (max-width: 940px) {
   .cinema .poster { width: 46%; left: 4.5%; }
   .cinema .actions button { padding-inline: 1.38em; }
-  .cinema .round:not(.paused) { width: 40px; height: 40px; font-size: 14px; }
+  .cinema .round:not(.paused) { height: 40px; font-size: 14px; }
+  .cinema .round:not(.paused, .narration) { width: 40px; }
 }
 @media (max-aspect-ratio: 88/100) {
   .cinema.cover .shading {
@@ -328,6 +340,9 @@ body:has(.cinema) #__vue-devtools-container__ { display: none; }
 @media (max-width: 630px) {
   .cinema { --edge: 18px; }
   .cinema .tools { gap: 9px; }
+  .cinema .tools .narration { padding-inline: .87em; gap: .38em; }
+  .cinema:not(.cover) .tools .narration { width: 40px; padding: 0; }
+  .cinema:not(.cover) .narration span { display: none; }
   .cinema .topbar { top: max(2.75vh, env(safe-area-inset-top)); }
   .cinema .now { font-size: 15px; margin-left: 10px; }
   .cinema .now span { display: none; }
@@ -339,6 +354,12 @@ body:has(.cinema) #__vue-devtools-container__ { display: none; }
   .cinema .contents { padding: 20px 14px; }
   .cinema .row { padding: 15px 8px; gap: 11px; font-size: 15px; }
   .cinema .row strong { letter-spacing: 0; }
+}
+@media (max-width: 386px) {
+  .cinema:not(.cover) { --edge: 12px; }
+  .cinema:not(.cover) .tools { gap: 5px; }
+  .cinema:not(.cover) .topbar .round { width: 35px; height: 35px; }
+  .cinema .now { font-size: 13px; margin-left: 8px; }
 }
 @media (max-height: 540px) and (min-aspect-ratio: 88/100) {
   .cinema .poster { top: 51%; left: 6%; width: 44%; }
